@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>bingo Game</title>
+    <link rel="icon" href="/fanda.png"  type="image/png">
+    <style>
+        h1{text-align: center;}
+        h4{text-align: center;}
+        #bingo{
+            display: grid;
+            grid-template-columns: repeat(6,70px);
+            gap: 5px;
+            margin: 20px auto;
+            width: max-content;
+        }
+        #bingo button{
+            width: 70px;
+            height: 70px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        #result{
+            text-align: center;
+        }
+        #reset-btn{
+            display: block;
+            margin: 0 auto;
+        }
+        .toggled{
+            background-color: powderblue;
+            border: none;
+        }
+        .bingo-checked{
+            background-image: url(https://img.freepik.com/premium-vector/cute-red-panda-paws-up-wall_42750-901.jpg) !important;
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-position: center, 0px;
+            border: 1px solid black;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎆 bingo Play 🎆</h1>
+    <h4>빙고 6줄을 만들면 성공!</h4>
+    <div id="bingo"></div>
+    <h2 id="result">현재 빙고 : 0 줄</h2>
+    <button onclick="reset()" id="reset-btn">다시시작</button>
+
+    <script>
+        let bingo = document.getElementById("bingo");
+        let result = document.getElementById("result");
+        let bingoBox = [];
+
+        initGame();
+
+        function initGame(){
+            let num9 = Array.from({length: 36},(_,i) => i+1);
+            shuffle(num9);
+
+            for(let i = 0; i < 36; i++){
+                let bingoArea = document.createElement("button");
+                bingoArea.textContent = num9[i];
+                bingo.appendChild(bingoArea);
+
+                let row = Math.floor(i/6);
+                if(!bingoBox[row]) bingoBox[row] = [];
+                bingoBox[row].push(bingoArea);
+
+                bingoArea.addEventListener("click", () => {
+                    bingoArea.classList.toggle("toggled");
+                    confirmBingo();
+                });
+            }
+        }
+
+        function shuffle(arr){
+            for(let i = arr.length-1; i > 0; i--){
+                let j = Math.ceil(Math.random()*i);
+                [arr[i],arr[j]] = [arr[j],arr[i]];
+            }
+        }
+
+        function confirmBingo(){
+            let bingoScore = 0;
+            bingoBox.flat().forEach(item => item.classList.remove("bingo-checked"));
+
+            for(let r = 0; r < 6; r++){
+                if(bingoBox[r].every(b => b.classList.contains("toggled"))){
+                    bingoScore++;
+                    bingoBox[r].forEach(b => b.classList.add("bingo-checked"));
+                }
+            }
+
+            for(let c = 0; c < 6; c++){
+                let col = [];
+                for(let r = 0; r < 6; r++){
+                    col.push(bingoBox[r][c]);
+                }
+                if(col.every(b => b.classList.contains("toggled"))){
+                    bingoScore++;
+                    col.forEach(b => b.classList.add("bingo-checked"));
+                }
+            }
+
+            let crossLeft = [], crossRight = [];
+            for(let i = 0; i < 6; i++){
+                crossLeft.push(bingoBox[i][i]);
+                crossRight.push(bingoBox[i][5-i]);
+            }
+            if(crossLeft.every(b => b.classList.contains("toggled"))){
+                bingoScore++;
+                crossLeft.forEach(b => b.classList.add("bingo-checked"));
+            }
+            if(crossRight.every(b => b.classList.contains("toggled"))){
+                bingoScore++;
+                crossRight.forEach(b => b.classList.add("bingo-checked"));
+            }
+
+            result.textContent = `현재 빙고 : ${bingoScore} 줄`
+            if(bingoScore >= 6){
+                result.textContent = "빙고 완성";
+            }
+        }
+
+        function reset(){
+            bingo.textContent = "";
+            bingoBox = [];
+            result.textContent = "현재 빙고 : 0줄";
+            initGame();
+        }
+    </script>
+
+</body>
+</html>
